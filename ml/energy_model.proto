@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package energy;
+
+// Servis Tanımı: Node.js buraya "Predict" diyecek
+service EnergyPredictor {
+  rpc Predict (EnergyRequest) returns (EnergyResponse) {}
+}
+
+// İstek Formatı (Node.js'ten gelen)
+message EnergyRequest {
+  int32 hour = 1;
+  float temp = 2;
+  float humidity = 3;
+  float wind_speed = 4;
+  float pressure = 5;
+}
+
+// Cevap Formatı (Bizim döneceğimiz)
+message EnergyResponse {
+  float predicted_price = 1;
+  string model_name = 2;
+}

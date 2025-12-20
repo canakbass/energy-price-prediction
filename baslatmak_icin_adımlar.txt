@@ -1,0 +1,131 @@
+=====================================================
+ENERJİ TAHMİN SİSTEMİ - HIZLI BAŞLANGIÇ KILAVUZU
+=====================================================
+
+📋 ÖNEMLİ: 3 Terminal açmanız gerekiyor!
+
+=====================================================
+ADIM 1: VERİTABANI KURULUMU (İLK ÇALIŞTIRMA)
+=====================================================
+
+1. MySQL'e bağlan:
+   mysql -u root -p
+
+2. database_setup.sql dosyasını çalıştır:
+   source c:\Users\1hayr\OneDrive\Desktop\4ders_proje_baslangıc\database_setup.sql
+
+3. Test scripti (Opsiyonel):
+   source c:\Users\1hayr\OneDrive\Desktop\4ders_proje_baslangıc\database_test.sql
+
+✅ Veritabanı hazır!
+
+=====================================================
+ADIM 2: PYTHON BAĞIMLILIKLARI (İLK ÇALIŞTIRMA)
+=====================================================
+
+cd Desktop\4ders_proje_baslangıc
+pip install -r requirements.txt
+
+✅ Python kütüphaneleri yüklendi!
+
+=====================================================
+ADIM 3: NODE.JS BAĞIMLILIKLARI (İLK ÇALIŞTIRMA)
+=====================================================
+
+cd Desktop\4ders_proje_baslangıc\api
+npm install
+
+✅ Node.js paketleri yüklendi!
+
+=====================================================
+ADIM 4: SERVİSLERİ BAŞLAT (HER ÇALIŞTIRMADA)
+=====================================================
+
+🔴 ÖNEMLİ: 3 AYRI TERMİNAL AÇIN!
+
+--- TERMINAL 1: gRPC Sunucusu ---
+cd Desktop\4ders_proje_baslangıc\ml
+python grpc_server.py
+
+✅ Çıktı: 🚀 gRPC Sunucusu Başlatıldı! Port: 50051
+⚠️ KAPATMAYIN! Arka planda çalışmaya bırakın
+
+--- TERMINAL 2: SOAP Sunucusu ---
+cd Desktop\4ders_proje_baslangıc\ml
+python soap_server.py
+
+✅ Çıktı: 🌍 Manuel SOAP Servisi Başlatıldı! Port: 8000
+⚠️ KAPATMAYIN! Arka planda çalışmaya bırakın
+
+--- TERMINAL 3: Node.js API ---
+cd Desktop\4ders_proje_baslangıc\api
+node server.js
+
+✅ Çıktı: 🚀 API Hazır: http://localhost:3000
+⚠️ KAPATMAYIN! Arka planda çalışmaya bırakın
+
+=====================================================
+ADIM 5: WEB ARAYÜZÜNÜ AÇ
+=====================================================
+
+1. Dosya Gezgini'nden şu dosyayı çift tıkla:
+   Desktop\4ders_proje_baslangıc\api\index.html
+
+2. Tarayıcı açıldı mı?
+
+=====================================================
+ADIM 6: GİRİŞ YAP
+=====================================================
+
+Email: admin@proje.com
+Şifre: 123
+
+✅ Sisteme giriş yaptınız!
+
+=====================================================
+ADIM 7: TAHMİN YAP
+=====================================================
+
+1. Tarih seç (örn: 2024-11-15)
+2. Saat seç (örn: 14:00)
+3. Otomatik veri getir kutucuğu işaretli mi kontrol et
+4. HESAPLA butonuna bas
+5. Tahmin sonucunu gör!
+
+=====================================================
+HATA GİDERME
+=====================================================
+
+❌ "MySQL Bağlantı Hatası"
+   → server.js ve db_import.py'daki şifreyi kontrol et
+
+❌ "gRPC Proto Hatası"
+   → cd ml
+   → python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. energy_model.proto
+
+❌ "Port Zaten Kullanımda"
+   → Önceki Node.js/Python işlemlerini kapat
+   → Windows: taskkill /F /IM node.exe
+   → Windows: taskkill /F /IM python.exe
+
+❌ "Model Dosyası Bulunamadı"
+   → cd ml
+   → python _3_model_egitimi.py (Model eğitimi)
+
+=====================================================
+EK DOSYALAR
+=====================================================
+
+📄 README.md - Detaylı dokümantasyon
+📄 ISTER_RAPORU.md - Proje ister karşılama raporu
+📄 database_setup.sql - Veritabanı kurulum scripti
+📄 database_test.sql - Veritabanı test scripti
+📄 requirements.txt - Python bağımlılıkları
+
+=====================================================
+DAHA FAZLA YARDIM İÇİN
+=====================================================
+
+README.md dosyasını okuyun!
+
+İyi çalışmalar! 🚀

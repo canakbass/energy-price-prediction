@@ -1,0 +1,28 @@
+# =====================================================
+# ENERJİ TAHMİN SİSTEMİ - PYTHON BAĞIMLILIKLARI
+# =====================================================
+
+# Makine Öğrenmesi Kütüphaneleri
+pandas==2.1.4
+numpy==1.26.2
+scikit-learn==1.3.2
+xgboost==2.0.3
+joblib==1.3.2
+
+# Veri Görselleştirme
+matplotlib==3.8.2
+seaborn==0.13.0
+
+# Veritabanı
+mysql-connector-python==8.2.0
+
+# Web Scraping (Veri Toplama)
+beautifulsoup4==4.12.2
+requests==2.31.0
+
+# gRPC (SOA)
+grpcio==1.60.0
+grpcio-tools==1.60.0
+
+# Diğer
+python-dotenv==1.0.0
