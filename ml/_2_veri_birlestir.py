@@ -2,7 +2,6 @@ import pandas as pd
 import numpy as np
 
 # --- DOSYA ADLARI ---
-# İndirdiğin dosyanın tam adını buraya yazdım
 EPIAS_DOSYA_ADI = "Piyasa_Takas_Fiyati-01112024-30112024.csv"
 HAVA_DOSYA_ADI = "gercek_veri_seti_istanbul.csv"
 

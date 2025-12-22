@@ -635,7 +635,7 @@ killall node
 |:---:|
 | [Can Akbas] |
 | 01.12.2025 |
-
+  
 </div>
 
 <br>
