@@ -76,7 +76,7 @@ def train_and_evaluate():
         # Tahmin Et
         y_pred = model.predict(X_test_scaled)
         
-        # --- METRİKLER (Hocanın İstediği Kısım) ---
+        # --- METRİKLER ---
         mae = mean_absolute_error(y_test, y_pred)            # Ortalama Mutlak Hata (TL)
         mape = mean_absolute_percentage_error(y_test, y_pred) * 100 # Yüzde Hata (%)
         r2 = r2_score(y_test, y_pred)                        # Destekleyici Metrik

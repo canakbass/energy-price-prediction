@@ -24,7 +24,7 @@ def merge_datasets():
     df_weather = pd.read_csv(HAVA_DOSYA_ADI)
     df_weather['TarihSaat'] = pd.to_datetime(df_weather['TarihSaat'])
     
-    # 2. EPİAŞ Verisini Oku (HATA BURADAYDI, DÜZELTİLDİ)
+    # 2. EPİAŞ Verisini Oku
     print(f"2. {EPIAS_DOSYA_ADI} okunuyor...")
     
     # sep=';' parametresi eklendi çünkü EPİAŞ CSV'leri noktalı virgül kullanır
