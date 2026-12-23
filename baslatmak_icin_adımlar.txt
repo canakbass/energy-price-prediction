@@ -9,13 +9,16 @@ ADIM 1: VERİTABANI KURULUMU (İLK ÇALIŞTIRMA)
 =====================================================
 
 1. MySQL'e bağlan:
-   mysql -u root -p
+   (proje klasöründe) mysql -u root -p
 
 2. database_setup.sql dosyasını çalıştır:
-   source c:\Users\1hayr\OneDrive\Desktop\4ders_proje_baslangıc\database_setup.sql
+   source database_setup.sql
 
 3. Test scripti (Opsiyonel):
-   source c:\Users\1hayr\OneDrive\Desktop\4ders_proje_baslangıc\database_test.sql
+   source database_test.sql
+
+4. Ayar dosyası:
+   .env.example dosyasını .env adıyla kopyala, DB_PASSWORD satırına MySQL parolanı yaz.
 
 ✅ Veritabanı hazır!
 
@@ -23,8 +26,9 @@ ADIM 1: VERİTABANI KURULUMU (İLK ÇALIŞTIRMA)
 ADIM 2: PYTHON BAĞIMLILIKLARI (İLK ÇALIŞTIRMA)
 =====================================================
 
-cd Desktop\4ders_proje_baslangıc
 pip install -r requirements.txt
+
+(Geçmiş verileri tabloya yüklemek için: cd ml, sonra python db_import.py)
 
 ✅ Python kütüphaneleri yüklendi!
 
@@ -32,7 +36,7 @@ pip install -r requirements.txt
 ADIM 3: NODE.JS BAĞIMLILIKLARI (İLK ÇALIŞTIRMA)
 =====================================================
 
-cd Desktop\4ders_proje_baslangıc\api
+cd api
 npm install
 
 ✅ Node.js paketleri yüklendi!
@@ -44,21 +48,21 @@ ADIM 4: SERVİSLERİ BAŞLAT (HER ÇALIŞTIRMADA)
 🔴 ÖNEMLİ: 3 AYRI TERMİNAL AÇIN!
 
 --- TERMINAL 1: gRPC Sunucusu ---
-cd Desktop\4ders_proje_baslangıc\ml
+cd ml
 python grpc_server.py
 
 ✅ Çıktı: 🚀 gRPC Sunucusu Başlatıldı! Port: 50051
 ⚠️ KAPATMAYIN! Arka planda çalışmaya bırakın
 
 --- TERMINAL 2: SOAP Sunucusu ---
-cd Desktop\4ders_proje_baslangıc\ml
+cd ml
 python soap_server.py
 
 ✅ Çıktı: 🌍 Manuel SOAP Servisi Başlatıldı! Port: 8000
 ⚠️ KAPATMAYIN! Arka planda çalışmaya bırakın
 
 --- TERMINAL 3: Node.js API ---
-cd Desktop\4ders_proje_baslangıc\api
+cd api
 node server.js
 
 ✅ Çıktı: 🚀 API Hazır: http://localhost:3000
@@ -69,7 +73,7 @@ ADIM 5: WEB ARAYÜZÜNÜ AÇ
 =====================================================
 
 1. Dosya Gezgini'nden şu dosyayı çift tıkla:
-   Desktop\4ders_proje_baslangıc\api\index.html
+   api/index.html
 
 2. Tarayıcı açıldı mı?
 
@@ -97,7 +101,7 @@ HATA GİDERME
 =====================================================
 
 ❌ "MySQL Bağlantı Hatası"
-   → server.js ve db_import.py'daki şifreyi kontrol et
+   → .env dosyasındaki DB_USER ve DB_PASSWORD değerlerini kontrol et
 
 ❌ "gRPC Proto Hatası"
    → cd ml
@@ -110,7 +114,7 @@ HATA GİDERME
 
 ❌ "Model Dosyası Bulunamadı"
    → cd ml
-   → python _3_model_egitimi.py (Model eğitimi)
+   → python _4_xgboost_tuning.py (modeli eğitir ve kaydeder)
 
 =====================================================
 EK DOSYALAR

@@ -1,14 +1,10 @@
 import pandas as pd
 import mysql.connector
 
+from db_config import DB_CONFIG
+
 # --- AYARLAR ---
 CSV_DOSYA_ADI = "final_proje_verisi.csv"
-DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '1907',  # MySQL Şifren (Workbench'teki ile aynı olmalı)
-    'database': 'EnerjiProjeDB'
-}
 
 def import_data_to_mysql():
     print("🚀 Veri Aktarımı Başlıyor...")

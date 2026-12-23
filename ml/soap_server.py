@@ -62,7 +62,7 @@ class SoapHandler(BaseHTTPRequestHandler):
 def run():
     print(f"🌍 Manuel SOAP Servisi Başlatıldı! Port: {PORT}")
     print("Bekleniyor...")
-    server = HTTPServer(('0.0.0.0', PORT), SoapHandler)
+    server = HTTPServer(('localhost', PORT), SoapHandler)
     server.serve_forever()
 
 if __name__ == '__main__':

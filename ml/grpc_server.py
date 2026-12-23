@@ -5,7 +5,7 @@ import joblib
 import pandas as pd
 import numpy as np
 
-# Az önce oluşturulan dosyalar (Hata verirse Adım 3'ü yapmamışsındır)
+# energy_model.proto dosyasından üretilen kod
 import energy_model_pb2
 import energy_model_pb2_grpc
 
@@ -18,7 +18,7 @@ try:
 except Exception as e:
     print(f"❌ HATA: Model dosyaları bulunamadı! {e}")
     print("Lütfen 'en_iyi_enerji_modeli.pkl' ve 'scaler.pkl' dosyalarının bu klasörde olduğundan emin ol.")
-    exit()
+    raise SystemExit(1)
 
 class EnergyPredictorServicer(energy_model_pb2_grpc.EnergyPredictorServicer):
     def Predict(self, request, context):
@@ -57,7 +57,7 @@ def serve():
     energy_model_pb2_grpc.add_EnergyPredictorServicer_to_server(EnergyPredictorServicer(), server)
     
     # 50051 portunu dinle
-    server.add_insecure_port('[::]:50051')
+    server.add_insecure_port('localhost:50051')
     print("🚀 gRPC Sunucusu Başlatıldı! Port: 50051")
     print("Bekleniyor...")
     server.start()

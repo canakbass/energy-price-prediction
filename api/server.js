@@ -6,16 +6,30 @@ const protoLoader = require('@grpc/proto-loader');
 const cors = require('cors');
 const path = require('path');
 
+// Ayarlar proje kökündeki .env dosyasından okunur (örnek: .env.example)
+try {
+    process.loadEnvFile(path.join(__dirname, '../.env'));
+} catch (e) {
+    console.log('⚠️ .env okunamadı, varsayılan ayarlar kullanılıyor.');
+}
+const API_KEY = process.env.OPENWEATHER_API_KEY;
+const PORT = Number(process.env.PORT) || 3000;
+// Admin uçlarında oturum denetimi olmadığı için varsayılan olarak yalnız bu bilgisayardan erişilir
+const HOST = process.env.HOST || 'localhost';
+
 const app = express();
 app.use(express.json());
 app.use(cors());
 
 // --- 1. VERİTABANI BAĞLANTISI ---
 const db = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: '1907', // KENDİ ŞİFRENİ YAZMAYI UNUTMA!
-    database: 'EnerjiProjeDB'
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'EnerjiProjeDB',
+    // Gövdede nesne gelirse SQL parçasına dönüşmesin (parola denetimi atlatılabiliyordu)
+    stringifyObjects: true
 });
 
 db.connect(err => {
@@ -101,16 +115,28 @@ app.post('/hava-getir', (req, res) => {
         }
 
         // 2. API ÇAĞRISI (DB'de yoksa)
+        if (!API_KEY) {
+            return res.json({ found: false, message: "Bu saat veritabanında yok ve OPENWEATHER_API_KEY tanımlı değil. Değerleri elle girin." });
+        }
         try {
-            const API_KEY = "4d8fb5b93d4af21d66a2948710284366"; // Test Key
             const url = `https://api.openweathermap.org/data/2.5/forecast?q=Istanbul&appid=${API_KEY}&units=metric`;
             
-            const apiRes = await axios.get(url);
-            const weatherData = apiRes.data.list[0];
+            const baslangic = Date.now();
+            const apiRes = await axios.get(url, { timeout: 5000 });
+            const sureMs = Date.now() - baslangic;
+
+            // API yalnız önümüzdeki 5 günü 3 saatlik adımlarla verir: istenen saate en yakın kaydı seç
+            const hedef = new Date(`${date}T${formattedHour}:00:00+03:00`).getTime();
+            const uzaklik = k => Math.abs(k.dt * 1000 - hedef);
+            const weatherData = apiRes.data.list.reduce((a, b) => uzaklik(b) < uzaklik(a) ? b : a);
 
             // API LOGLAMA (Yeni Tablo: API_Cagrilari)
             db.query("INSERT INTO API_Cagrilari (kaynak, durum, detay, yanit_suresi_ms) VALUES (?, ?, ?, ?)", 
-                ['OpenWeatherMap', 'Basarili', `Tarih: ${fullDate}`, 150]);
+                ['OpenWeatherMap', 'Basarili', `Tarih: ${fullDate}`, sureMs]);
+
+            if (!(uzaklik(weatherData) <= 3 * 3600 * 1000)) {
+                return res.json({ found: false, message: "Bu tarih için hava verisi yok (yalnız önümüzdeki 5 gün). Değerleri elle girin." });
+            }
 
             res.json({
                 found: true,
@@ -118,7 +144,7 @@ app.post('/hava-getir', (req, res) => {
                 data: {
                     sicaklik: weatherData.main.temp,
                     nem: weatherData.main.humidity,
-                    ruzgar_hizi: weatherData.wind.speed,
+                    ruzgar_hizi: +(weatherData.wind.speed * 3.6).toFixed(1), // m/s -> km/h (model km/h ile eğitildi)
                     basinc: weatherData.main.pressure
                 }
             });
@@ -127,7 +153,7 @@ app.post('/hava-getir', (req, res) => {
             // HATA LOGLAMA
             db.query("INSERT INTO API_Cagrilari (kaynak, durum, detay) VALUES (?, ?, ?)", 
                 ['OpenWeatherMap', 'Hata', apiErr.message]);
-            res.json({ found: false });
+            res.json({ found: false, message: "Hava durumu servisine ulaşılamadı. Değerleri elle girin." });
         }
     });
 });
@@ -175,7 +201,7 @@ app.post('/tahmin-et', async (req, res) => {
 // ================= ADMIN VIEW ENDPOINTS =================
 app.get('/admin/view/:viewName', (req, res) => {
     const viewName = req.params.viewName;
-    const allowedViews = ['v_SonTahminler', 'v_PahaliEnerjiSaatleri', 'v_GunlukOzet', 'v_XGBoostTahminleri', 'v_GunlukLoglar'];
+    const allowedViews = ['v_SonTahminler', 'v_PahaliEnerjiSaatleri', 'v_YuksekFiyatlar', 'v_GunlukOzet', 'v_XGBoostTahminleri', 'v_GunlukLoglar'];
     
     if (!allowedViews.includes(viewName)) return res.status(400).json({ error: "Geçersiz View" });
 
@@ -189,10 +215,12 @@ app.get('/admin/stats', (req, res) => {
     const sql1 = "SELECT COUNT(*) as userCount FROM Kullanicilar";
     const sql2 = "SELECT COUNT(*) as predictionCount FROM Tahminler";
     db.query(sql1, (err, res1) => {
+        if (err) return res.status(500).json({ error: err.message });
         db.query(sql2, (err2, res2) => {
+            if (err2) return res.status(500).json({ error: err2.message });
             res.json({ userCount: res1[0].userCount, predictionCount: res2[0].predictionCount });
         });
     });
 });
 
-app.listen(3000, () => console.log('🚀 API Hazır (Yeni DB Uyumlu): http://localhost:3000'));
+app.listen(PORT, HOST, () => console.log(`🚀 API Hazır: http://${HOST}:${PORT}`));

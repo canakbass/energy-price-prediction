@@ -1,11 +1,8 @@
 import mysql.connector
 
-conn = mysql.connector.connect(
-    host='localhost',
-    user='root', 
-    password='1907',
-    database='EnerjiProjeDB'
-)
+from db_config import DB_CONFIG
+
+conn = mysql.connector.connect(**DB_CONFIG)
 
 cursor = conn.cursor()
 
