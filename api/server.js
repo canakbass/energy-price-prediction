@@ -33,9 +33,12 @@ const db = mysql.createConnection({
 });
 
 db.connect(err => {
-    if (err) console.error('❌ DB Hatası:', err.message);
+    if (err) console.error('❌ DB Hatası:', err.message || err.code);
     else console.log('✅ MySQL Bağlantısı Başarılı (Yeni Yapı)');
 });
+
+// Bağlantı koparsa süreç çökmesin
+db.on('error', err => console.error('❌ DB Hatası:', err.message || err.code));
 
 // --- 2. gRPC BAĞLANTISI ---
 const PROTO_PATH = path.join(__dirname, '../ml/energy_model.proto');
@@ -89,7 +92,8 @@ app.post('/login', (req, res) => {
     const { email, password } = req.body;
     const sql = "SELECT * FROM Kullanicilar WHERE email = ? AND sifre = ?";
     db.query(sql, [email, password], (err, results) => {
-        if (err || results.length === 0) return res.json({ success: false, message: "Hatalı giriş bilgileri." });
+        if (err) return res.status(500).json({ success: false, message: "Veritabanı hatası." });
+        if (results.length === 0) return res.json({ success: false, message: "Hatalı giriş bilgileri." });
         
         const user = results[0];
         
