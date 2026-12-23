@@ -1,0 +1,12 @@
+# Bağımlılıklar
+node_modules/
+venv/
+.venv/
+
+# Üretilen dosyalar
+__pycache__/
+*.pyc
+ml/korelasyon_matrisi.csv
+
+# Yerel ayarlar (parola, API anahtarı)
+.env
