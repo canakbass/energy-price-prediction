@@ -121,7 +121,6 @@ EK DOSYALAR
 =====================================================
 
 📄 README.md - Detaylı dokümantasyon
-📄 ISTER_RAPORU.md - Proje ister karşılama raporu
 📄 database_setup.sql - Veritabanı kurulum scripti
 📄 database_test.sql - Veritabanı test scripti
 📄 requirements.txt - Python bağımlılıkları
