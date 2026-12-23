@@ -164,14 +164,23 @@ CREATE INDEX idx_log_kullanici ON SistemLoglari(kullanici_id);
 -- 2. VERİ BÜTÜNLÜĞÜ İÇİN TRIGGER'LAR
 -- =====================================================
 
--- TRIGGER 1: Tahmin sonrası hata oranını otomatik hesapla
+-- TRIGGER 1: Tahmin sonrası hata oranını otomatik hesapla (ekleme ve güncellemede)
 DELIMITER //
+CREATE TRIGGER trg_tahmin_hata_orani_ekle
+BEFORE INSERT ON Tahminler
+FOR EACH ROW
+BEGIN
+    IF NEW.gercek_fiyat_tl > 0 THEN
+        SET NEW.hata_orani = LEAST(ABS(NEW.gercek_fiyat_tl - NEW.tahmin_fiyat_tl) / NEW.gercek_fiyat_tl * 100, 999.99);
+    END IF;
+END//
+
 CREATE TRIGGER trg_tahmin_hata_orani
 BEFORE UPDATE ON Tahminler
 FOR EACH ROW
 BEGIN
-    IF NEW.gercek_fiyat_tl IS NOT NULL AND NEW.tahmin_fiyat_tl > 0 THEN
-        SET NEW.hata_orani = ABS(NEW.gercek_fiyat_tl - NEW.tahmin_fiyat_tl) / NEW.gercek_fiyat_tl * 100;
+    IF NEW.gercek_fiyat_tl > 0 THEN
+        SET NEW.hata_orani = LEAST(ABS(NEW.gercek_fiyat_tl - NEW.tahmin_fiyat_tl) / NEW.gercek_fiyat_tl * 100, 999.99);
     END IF;
 END//
 
@@ -256,7 +265,7 @@ SELECT
     hata_orani,
     tahmin_zamani
 FROM Tahminler
-WHERE model_adi = 'XGBoost'
+WHERE model_adi LIKE 'XGBoost%'
 ORDER BY tahmin_zamani DESC;
 
 -- VIEW 5: Günlük Loglar
@@ -338,9 +347,9 @@ BEGIN
     SELECT 
         k.ad_soyad,
         k.email,
-        COUNT(t.tahmin_id) AS toplam_tahmin,
+        COUNT(DISTINCT t.tahmin_id) AS toplam_tahmin,
         AVG(t.hata_orani) AS ortalama_hata,
-        COUNT(l.log_id) AS toplam_islem,
+        COUNT(DISTINCT l.log_id) AS toplam_islem,
         MIN(l.log_zamani) AS ilk_islem,
         MAX(l.log_zamani) AS son_islem
     FROM Kullanicilar k
@@ -361,6 +370,7 @@ BEGIN
     DECLARE v_hedef_tarih DATETIME;
     DECLARE v_tahmin_fiyat DECIMAL(10,2);
     DECLARE v_gercek_fiyat DECIMAL(10,2);
+    DECLARE v_guncellenen INT DEFAULT 0;
     
     DECLARE cur CURSOR FOR 
         SELECT tahmin_id, hedef_tarih, tahmin_fiyat_tl 
@@ -377,23 +387,28 @@ BEGIN
             LEAVE read_loop;
         END IF;
         
-        -- Gerçek fiyatı bul
+        -- Gerçek fiyatı bul (önceki satırın değeri kalmasın)
+        SET v_gercek_fiyat = NULL;
         SELECT fiyat_tl_mwh INTO v_gercek_fiyat
         FROM EnerjiVerileri
         WHERE tarih_saat = v_hedef_tarih
         LIMIT 1;
+        
+        -- Fiyat bulunamazsa NOT FOUND tetiklenir; döngü erken bitmesin
+        SET done = FALSE;
         
         -- Eğer gerçek fiyat varsa güncelle
         IF v_gercek_fiyat IS NOT NULL THEN
             UPDATE Tahminler
             SET gercek_fiyat_tl = v_gercek_fiyat
             WHERE tahmin_id = v_tahmin_id;
+            SET v_guncellenen = v_guncellenen + 1;
         END IF;
     END LOOP;
     
     CLOSE cur;
     
-    SELECT CONCAT('Güncellenen tahmin sayısı: ', ROW_COUNT()) AS sonuc;
+    SELECT CONCAT('Güncellenen tahmin sayısı: ', v_guncellenen) AS sonuc;
 END//
 DELIMITER ;
 
@@ -538,7 +553,7 @@ SELECT 'Toplam Tablo: 6' AS Info;
 SELECT 'Toplam View: 9' AS Info;
 SELECT 'Toplam Stored Procedure: 2' AS Info;
 SELECT 'Toplam Function: 2' AS Info;
-SELECT 'Toplam Trigger: 3' AS Info;
+SELECT 'Toplam Trigger: 4' AS Info;
 
 -- Tablo sayıları kontrolü
 SELECT 
@@ -584,6 +599,7 @@ GRANT SELECT ON EnerjiProjeDB.v_PahaliEnerjiSaatleri TO 'app_kullanici'@'localho
 GRANT SELECT ON EnerjiProjeDB.v_YuksekFiyatlar TO 'app_kullanici'@'localhost';
 GRANT SELECT ON EnerjiProjeDB.v_GunlukOzet TO 'app_kullanici'@'localhost';
 GRANT SELECT ON EnerjiProjeDB.v_XGBoostTahminleri TO 'app_kullanici'@'localhost';
+GRANT SELECT ON EnerjiProjeDB.v_GunlukLoglar TO 'app_kullanici'@'localhost';
 GRANT EXECUTE ON PROCEDURE EnerjiProjeDB.sp_KullaniciAktiviteRaporu TO 'app_kullanici'@'localhost';
 GRANT EXECUTE ON FUNCTION EnerjiProjeDB.fn_TahminDogrulukSkoru TO 'app_kullanici'@'localhost';
 GRANT EXECUTE ON FUNCTION EnerjiProjeDB.fn_FiyatKategorisi TO 'app_kullanici'@'localhost';
